@@ -1,0 +1,13 @@
+﻿{
+  "Name": "Attraction Needs for Multifactions",
+  "Version": "1.0.0",
+  "Id": "LadyJesikat.AttractionNeeds",
+  "MinimumGameVersion": "1.0.0.0",
+  "Description": "Handles cases where there are split needs, so that beavers don't get stuck, and can get needs from buildings that supply needs the beaver doesn't require",
+  "RequiredMods": [
+    {
+      "Id": "Harmony"
+    }
+  ],
+  "OptionalMods": []
+}
