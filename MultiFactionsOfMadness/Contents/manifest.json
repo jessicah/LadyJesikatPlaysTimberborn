@@ -1,0 +1,9 @@
+{
+	"Name": "MultiFactionsOfMadness",
+	"Version": "1.0.0",
+	"Id": "LadyJesikat.MultiFactions",
+	"MinimumGameVersion": "1.0.0.0",
+	"Description": "Implements multiple faction games, allows faction specific behaviour to be maintainted",
+	"RequiredMods": [],
+	"OptionalMods": []
+}

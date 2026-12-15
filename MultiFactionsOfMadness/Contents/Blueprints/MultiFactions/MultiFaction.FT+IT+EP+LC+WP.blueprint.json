@@ -1,0 +1,12 @@
+﻿{
+	"MultiFactionSpec": {
+		"Id": "FT+IT+EP+LC+WP",
+		"FactionIds": [
+			"Folktails",
+			"IronTeeth",
+			"Emberpelts",
+			"LeafCoats",
+			"Whitepaws"
+		]
+	}
+}
