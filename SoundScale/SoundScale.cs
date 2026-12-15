@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using Timberborn.ModManagerScene;
 using Timberborn.SoundSystem;
@@ -12,23 +13,19 @@ public class UiScaleModStarter : IModStarter
     public void StartMod(IModEnvironment environment) => new Harmony(nameof(SoundScalePitch)).PatchAll();
 }
 
-public class AudioSourceWithPitch
+public class AudioSourceWithPitch(AudioSource audioSource, float originalPitch)
 {
-    public AudioSourceWithPitch(AudioSource audioSource, float originalPitch)
-    {
-        AudioSource = audioSource;
-        OriginalPitch = originalPitch;
-    }
-    public AudioSource AudioSource { get; set; }
-    public float OriginalPitch { get; set; }
+    public AudioSource AudioSource { get; set; } = audioSource;
+    public float OriginalPitch { get; set; } = originalPitch;
 }
 
 public static class SoundScalePitch
 {
-    private static List<AudioSourceWithPitch> _audioSources = new List<AudioSourceWithPitch>();
-    private static Dictionary<string, List<AudioSourceWithPitch>> _namedAudioSources = new();
+    private static readonly List<AudioSourceWithPitch> _audioSources = [];
+    private static readonly Dictionary<string, List<AudioSourceWithPitch>> _namedAudioSources = [];
     private static bool _isQuarterSpeed = false;
 
+#pragma warning disable IDE0060
     [HarmonyPatch(typeof(Sounds), nameof(Sounds.CreateAudioSources)), HarmonyPostfix]
     public static void SoundsCreateAudioSourcesPostfix(Sounds __instance, string soundName, GameObject audioSourceRoot)
     {
@@ -38,18 +35,19 @@ public static class SoundScalePitch
         {
             if (_namedAudioSources.ContainsKey(source.Key))
             {
-                Debug.LogWarning($"Skipping {source.Key}, already exists in dictionary...");
+                //Debug.LogWarning($"Skipping {source.Key}, already exists in dictionary...");
             }
             else
             {
                 _namedAudioSources.Add(source.Key,
-                    source.Value.Select(audioSource => new AudioSourceWithPitch(audioSource, audioSource.pitch)).ToList());
+                    [.. source.Value.Select(audioSource => new AudioSourceWithPitch(audioSource, audioSource.pitch))]);
             }
         }
     }
+#pragma warning restore IDE0060
 
     [HarmonyPatch(typeof(Sounds), nameof(Sounds.InvalidateSounds)), HarmonyPostfix]
-    public static void SoundsInvalidateSoundsPostfix(Sounds __instance)
+    public static void SoundsInvalidateSoundsPostfix()
     {
         _audioSources.Clear();
     }
@@ -82,31 +80,31 @@ public static class SoundScalePitch
 
     public static float CurrentSpeed { get; set; } = 1f;
 
-    [HarmonyPatch(typeof(SpeedManager), nameof(SpeedManager.ChangeSpeed), new System.Type[] { }), HarmonyPostfix]
+    [HarmonyPatch(typeof(SpeedManager), nameof(SpeedManager.ChangeSpeed), []), HarmonyPostfix]
     public static void SpeedManagerChangeSpeedPostfix(SpeedManager __instance)
     {
         CurrentSpeed = __instance.CurrentSpeed;
 
-        if (CurrentSpeed == 0.25f)
+        if (CurrentSpeed == 0.25f && _isQuarterSpeed is false)
         {
+            _isQuarterSpeed = true;
+
             Debug.LogWarning($"SpeedManager::ChangeSpeed(): CurrentSpeed = {CurrentSpeed}: Adjusting audio source pitches");
+
             foreach (var audioSourceWithPitch in _audioSources)
             {
-                if (audioSourceWithPitch.AudioSource is not null)
-                {
-                    audioSourceWithPitch.AudioSource.pitch = audioSourceWithPitch.OriginalPitch / 4f;
-                }
+                audioSourceWithPitch.AudioSource?.pitch = audioSourceWithPitch.OriginalPitch / 4f;
             }
         }
-        else
+        else if (CurrentSpeed != 0.25f && _isQuarterSpeed)
         {
+            _isQuarterSpeed = false;
+
             Debug.LogWarning($"SpeedManager::ChangeSpeed(): CurrentSpeed = {CurrentSpeed}: Restoring audio source pitches");
+
             foreach (var audioSourceWithPitch in _audioSources)
             {
-                if (audioSourceWithPitch.AudioSource is not null)
-                {
-                    audioSourceWithPitch.AudioSource.pitch = audioSourceWithPitch.OriginalPitch;
-                }
+                audioSourceWithPitch.AudioSource?.pitch = audioSourceWithPitch.OriginalPitch;
             }
         }
     }

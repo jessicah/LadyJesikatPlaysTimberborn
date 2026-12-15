@@ -1,0 +1,13 @@
+﻿{
+	"Name": "Sound Scale",
+	"Version": "1.0.0",
+	"Id": "LadyJesikat.SoundScale",
+	"MinimumGameVersion": "1.0.0.0",
+	"Description": "Scales audio to quarter pitch when game is at .25x speed for video edits at 4x",
+	"RequiredMods": [
+		{
+			"Id": "Harmony"
+		}
+	],
+	"OptionalMods": []
+}
