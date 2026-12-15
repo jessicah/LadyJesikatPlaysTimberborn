@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <Nullable>enable</Nullable>
+	  <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+	<Import Project="..\SharedDependencies\TimberbornDependencies.targets" />
+
+	<ItemGroup>
+		<None Update="Contents\manifest.json">
+			<CopyToOutputDirectory>Never</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
+
+	<PropertyGroup>
+		<RequireModSettings>false</RequireModSettings>
+		<RequireHarmony>true</RequireHarmony>
+	</PropertyGroup>
+</Project>

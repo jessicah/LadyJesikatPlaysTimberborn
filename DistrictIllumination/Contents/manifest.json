@@ -1,0 +1,13 @@
+﻿{
+  "Name": "District Illumination",
+  "Version": "1.0.0",
+  "Id": "LadyJesikat.DistrictIllumination",
+  "MinimumGameVersion": "1.0.0.0",
+  "Description": "Allows customising the colour of district buildings and tubeways",
+  "RequiredMods": [
+    {
+      "Id": "Harmony"
+    }
+  ],
+  "OptionalMods": []
+}
