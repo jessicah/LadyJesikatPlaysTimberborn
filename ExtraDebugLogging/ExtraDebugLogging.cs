@@ -26,7 +26,7 @@ public static class Logging
     [HarmonyPatch(typeof(RecipeGoodsProcessor), nameof(RecipeGoodsProcessor.ProcessRecipes)), HarmonyPrefix]
     public static bool ProcessRecipesPrefix(ref Dictionary<StorableGood, int> __result, RecipeGoodsProcessor __instance, IEnumerable<string> recipeIds, int capacityMultiplier = 1)
     {
-        Dictionary<StorableGood, int> dictionary = new();
+        Dictionary<StorableGood, int> dictionary = [];
 
         foreach (string text in recipeIds)
         {
@@ -61,7 +61,7 @@ public static class Logging
     public static bool GameGoodFilterLoadPrefix(GameGoodFilter __instance)
     {
         Debug.LogWarning("Loading Game Goods...");
-        HashSet<string> hashSet = __instance._goodCollectionIdsProviders.SelectMany<IGoodCollectionIdsProvider, string>((IGoodCollectionIdsProvider provider) => provider.GetGoodCollectionIds()).ToHashSet<string>();
+        HashSet<string> hashSet = [.. __instance._goodCollectionIdsProviders.SelectMany<IGoodCollectionIdsProvider, string>(provider => provider.GetGoodCollectionIds())];
         foreach (GoodCollectionSpec goodCollectionSpec in __instance._specService.GetSpecs<GoodCollectionSpec>())
         {
             if (hashSet.Contains(goodCollectionSpec.CollectionId))
@@ -75,16 +75,14 @@ public static class Logging
                 }
             }
         }
-        List<GoodSpec> list = __instance._specService.GetSpecs<GoodSpec>().ToList<GoodSpec>();
-        using (HashSet<string>.Enumerator enumerator2 = __instance._allowedGoods.GetEnumerator())
+        List<GoodSpec> list = [.. __instance._specService.GetSpecs<GoodSpec>()];
+        using HashSet<string>.Enumerator enumerator2 = __instance._allowedGoods.GetEnumerator();
+        while (enumerator2.MoveNext())
         {
-            while (enumerator2.MoveNext())
+            string goodId = enumerator2.Current;
+            if (list.All<GoodSpec>(good => good.Id != goodId))
             {
-                string goodId = enumerator2.Current;
-                if (list.All<GoodSpec>((GoodSpec good) => good.Id != goodId))
-                {
-                    throw new ArgumentException("There is no GoodSpec with id: " + goodId);
-                }
+                throw new ArgumentException("There is no GoodSpec with id: " + goodId);
             }
         }
 
@@ -95,8 +93,8 @@ public static class Logging
     public static bool FactionNeedServiceLoadPrefix(FactionNeedService __instance)
     {
         Debug.LogWarning("Loading Faction Needs...");
-        HashSet<string> hashSet = __instance._needCollectionIdsProviders.SelectMany<INeedCollectionIdsProvider, string>((INeedCollectionIdsProvider provider) => provider.GetNeedCollectionIds()).ToHashSet<string>();
-        HashSet<string> hashSet2 = new HashSet<string>();
+        HashSet<string> hashSet = [.. __instance._needCollectionIdsProviders.SelectMany<INeedCollectionIdsProvider, string>(provider => provider.GetNeedCollectionIds())];
+        HashSet<string> hashSet2 = [];
         foreach (NeedCollectionSpec needCollectionSpec in __instance._specService.GetSpecs<NeedCollectionSpec>())
         {
             if (hashSet.Contains(needCollectionSpec.CollectionId))
@@ -127,14 +125,14 @@ public static class Logging
     [HarmonyPatch(typeof(FactionNeedService), nameof(FactionNeedService.GetBeaverOrBotNeedById)), HarmonyPrefix]
     public static bool GetBeaverOfBotNeedByIdPrefix(FactionNeedService __instance, ref NeedSpec __result, string id)
     {
-        var beaversNeeds = __instance.GetBeaverNeeds().Where<NeedSpec>((NeedSpec need) => need.Id == id);
+        var beaversNeeds = __instance.GetBeaverNeeds().Where<NeedSpec>(need => need.Id == id);
         if (beaversNeeds.Count() == 1)
         {
             __result = beaversNeeds.First();
             return false;
         }
 
-        var botNeeds = __instance.GetBotNeeds().Where<NeedSpec>((NeedSpec need) => need.Id == id);
+        var botNeeds = __instance.GetBotNeeds().Where<NeedSpec>(need => need.Id == id);
         if (botNeeds.Count() == 1)
         {
             __result = botNeeds.First();
@@ -158,7 +156,7 @@ public static class Logging
     }
 
     [HarmonyPatch(typeof(RecoverableGoodItemFactory), nameof(RecoverableGoodItemFactory.Create)), HarmonyPrefix]
-    public static bool RecoverableGoodItemFactoryCreatePrefix(RecoverableGoodItemFactory __instance, ref RecoverableGoodItem __result, string goodId)
+    public static bool RecoverableGoodItemFactoryCreatePrefix(string goodId)
     {
         Debug.LogWarning($"RecoverableGoodItemFactory::Create({goodId})");
 
@@ -174,30 +172,16 @@ public static class Logging
             throw new InvalidOperationException($"subject is null");
 
         Debug.LogWarning("=> subject.GetComponent<ManufactorySpec>");
-        ManufactorySpec component = subject.GetComponent<ManufactorySpec>();
-
-        if (component is null)
-            throw new InvalidOperationException("manufactory spec not found");
-
+        ManufactorySpec component = subject.GetComponent<ManufactorySpec>() ?? throw new InvalidOperationException("manufactory spec not found");
         Debug.LogWarning($"=> _recipeGoodsProcessor.ProcessRecipes({String.Join(", ", component.ProductionRecipeIds)}, 1)");
 
-        Dictionary<StorableGood, int> dictionary = __instance._recipeGoodsProcessor.ProcessRecipes(component.ProductionRecipeIds, 1);
-
-        if (dictionary is null)
-            throw new InvalidOperationException("failed to process recipes");
-
-        Debug.LogWarning($"=> _inventoryInitializerFactory.Create({decorator.Name}, {dictionary.Values.Sum()}, {ManufactoryInventoryInitializer.InventoryComponentName})");
-        InventoryInitializer inventoryInitializer = __instance._inventoryInitializerFactory.Create(decorator, dictionary.Values.Sum(), ManufactoryInventoryInitializer.InventoryComponentName);
-
-        if (inventoryInitializer is null)
-            throw new InvalidOperationException("failed to create inventory initializer");
-
+        Dictionary<StorableGood, int> dictionary = __instance._recipeGoodsProcessor.ProcessRecipes(component.ProductionRecipeIds, 1) ?? throw new InvalidOperationException("failed to process recipes");
+        Debug.LogWarning($"=> _inventoryInitializerFactory.Create({decorator!.Name}, {dictionary.Values.Sum()}, {ManufactoryInventoryInitializer.InventoryComponentName})");
+        InventoryInitializer inventoryInitializer = __instance._inventoryInitializerFactory.Create(decorator, dictionary.Values.Sum(), ManufactoryInventoryInitializer.InventoryComponentName) ?? throw new InvalidOperationException("failed to create inventory initializer");
         Debug.LogWarning($"=> inventoryInitializer.AddAllowedGoods({String.Join(",", dictionary.Keys)})");
-        inventoryInitializer.AddAllowedGoods(dictionary.Select<KeyValuePair<StorableGood, int>, StorableGoodAmount>((KeyValuePair<StorableGood, int> pair) => new StorableGoodAmount(pair.Key, pair.Value)));
+        inventoryInitializer.AddAllowedGoods(dictionary.Select<KeyValuePair<StorableGood, int>, StorableGoodAmount>(pair => new StorableGoodAmount(pair.Key, pair.Value)));
 
-        RecipeGoodDisallower component2 = subject.GetComponent<RecipeGoodDisallower>();
-        if (component2 is null)
-            throw new InvalidOperationException("failed to get recipe good disallower");
+        RecipeGoodDisallower component2 = subject.GetComponent<RecipeGoodDisallower>() ?? throw new InvalidOperationException("failed to get recipe good disallower");
         Debug.LogWarning("=> inventoryInitializer.AddGoodDisallower(disallower)");
         inventoryInitializer.AddGoodDisallower(component2);
         Debug.LogWarning("=> inventoryInitializer.HasPublicOutput()");
