@@ -2,6 +2,7 @@
   <Folder Name="/Solution Items/">
     <File Path="README.md" />
   </Folder>
+  <Project Path="CharacterBatchControl/CharacterBatchControl.csproj" Id="37f9a1d4-aa18-4433-aa5c-1ac708af5830" />
   <Project Path="ExtraDebugLogging/ExtraDebugLogging.csproj" />
   <Project Path="MultiFactionsOfMadness/MultiFactionsOfMadness.csproj" />
   <Project Path="SharedDependencies/SharedDependencies.shproj" />

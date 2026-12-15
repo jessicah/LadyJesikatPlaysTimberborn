@@ -1,0 +1,13 @@
+﻿{
+  "Name": "Population Tab Finer Grouping",
+  "Version": "1.0.0",
+  "Id": "LadyJesikat.CharacterBatchControl",
+  "MinimumGameVersion": "1.0.0.0",
+  "Description": "Splits the population into finer categories (death, and beavers with a negative status)",
+  "RequiredMods": [
+    {
+      "Id": "Harmony"
+    }
+  ],
+  "OptionalMods": []
+}
