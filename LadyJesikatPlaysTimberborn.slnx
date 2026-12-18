@@ -3,6 +3,7 @@
     <File Path="README.md" />
   </Folder>
   <Project Path="CharacterBatchControl/CharacterBatchControl.csproj" Id="37f9a1d4-aa18-4433-aa5c-1ac708af5830" />
+  <Project Path="ChooChooConductorHours/ChooChooConductorHours.csproj" Id="d4561c4a-a862-4828-85ce-ef052f5a8585" />
   <Project Path="DistrictIllumination/DistrictIllumination.csproj" Id="8cb27cea-de0d-47e6-b1a8-4d0ea1e77025" />
   <Project Path="AttractionNeeds/AttractionNeeds.csproj" Id="2377e630-fd22-434f-aa66-f2b0c4a18d14" />
   <Project Path="ExtraDebugLogging/ExtraDebugLogging.csproj" />

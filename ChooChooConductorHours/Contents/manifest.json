@@ -1,0 +1,16 @@
+﻿{
+  "Name": "Choo!Choo! Conductor Working Hours",
+  "Version": "1.0.0",
+  "Id": "LadyJesikat.ConductorWorkingHours",
+  "MinimumGameVersion": "1.0.0.0",
+  "Description": "Provides the ability to separately set the conductor working hours",
+  "RequiredMods": [
+    {
+      "Id": "Harmony"
+    },
+	{
+		"Id": "Aoernis.ChooChoo"
+	}
+  ],
+  "OptionalMods": []
+}
